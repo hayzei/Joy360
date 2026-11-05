@@ -1,0 +1,18 @@
+# Segredos e dados: NUNCA vão para o Git
+config.php
+instalar.php
+dados/
+documentos/
+*.sqlite
+*.sqlite3
+*.db
+*.log
+.user.ini
+error_log
+
+# Pacotes e arquivos gerados no computador
+node_modules/
+*.zip
+.DS_Store
+Thumbs.db
+.vscode/

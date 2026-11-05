@@ -1,0 +1,12 @@
+{
+  "name": "joy360",
+  "private": true,
+  "description": "Joy 360 · Central de Gestão e Performance",
+  "type": "module",
+  "scripts": {
+    "build": "node ferramentas/build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

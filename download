@@ -1,0 +1,44 @@
+# Agenda de Negócios — proteção dos arquivos internos (servidores Apache / cPanel)
+Options -Indexes
+DirectoryIndex index.html
+
+<FilesMatch "^(config|conexao)\.php$|\.(sqlite|sqlite-wal|sqlite-shm|md|log|bin)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# O navegador sempre confere se há versão nova do site (sem precisar de Ctrl+F5 depois de uma atualização)
+<IfModule mod_headers.c>
+    <FilesMatch "\.html$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+</IfModule>
+
+# Respostas compactadas (o site e os dados chegam bem menores, ex.: o histórico de contratos fechados)
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json
+</IfModule>
+
+# HTTPS obrigatório (30/10/2026, LGPD): quem entrar por http:// vai para https:// (também atrás de proxy da hospedagem)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTPS} !=on
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+# o navegador passa a usar sempre https neste site (1 ano) e não deixa ninguém "rebaixar" a conexão
+<IfModule mod_headers.c>
+    Header always set Strict-Transport-Security "max-age=31536000" env=HTTPS
+    Header always set X-Content-Type-Options "nosniff"
+</IfModule>
+
+# Documentos das indicações (pasta "documentos"): nunca abrem direto, só pelo sistema, para quem tem permissão
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule (^|/)documentos(/|$) - [F,L]
+</IfModule>
